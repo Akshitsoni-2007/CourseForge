@@ -7,6 +7,10 @@ import {send} from '../services/api'
 import {levels} from '../knowledge/graph'
 import {hours,recommendations,summarize,type Report,type Row} from './stats'
 import History from './History'
+import {Button} from './ui/button'
+import {Progress} from './ui/progress'
+import {Separator} from './ui/separator'
+import CountUp from './ui/CountUp'
 import Notice from './Notice'
 import './insights.css'
 
@@ -16,10 +20,10 @@ function Goal({value,count,onSave}:{value:number|null;count:number;onSave:(n:num
   const [error,warn]=useState('')
   return <div className="insCard insGoal">
     <div className="insRow"><h2><Target size={18}/> Weekly goal</h2>
-      <button onClick={()=>edit(!editing)} disabled={busy}>{editing?'Cancel':value?'Edit':'Set goal'}</button></div>
-    <strong>{count}{value?' / '+value:''}</strong>
+      <Button variant="ghost" onClick={()=>edit(!editing)} disabled={busy}>{editing?'Cancel':value?'Edit':'Set goal'}</Button></div>
+    <strong><CountUp to={count} duration={0.48} mode="count"/>{value?' / '+value:''}</strong>
     <p>Lessons and exercises since Monday</p>
-    {value&&<><progress max={value} value={Math.min(value,count)}/><small>{count>=value?'Goal reached':(value-count)+' more to reach your goal'}</small></>}
+    {value&&<><Progress aria-label="Weekly goal progress" value={Math.min(100,100*count/value)}/><small>{count>=value?'Goal reached':(value-count)+' more to reach your goal'}</small></>}
     {editing&&<form onSubmit={async e=>{
       e.preventDefault()
       const target=Number(new FormData(e.currentTarget).get('target'))
@@ -32,21 +36,22 @@ function Goal({value,count,onSave}:{value:number|null;count:number;onSave:(n:num
 }
 
 function Courses({rows,resume=false}:{rows:Row[];resume?:boolean}){
-  return <div className="insCard"><div className="insRow"><h2>{resume?'Continue learning':'Course progress'}</h2>
+  return <div className={'insCard'+(resume?' resumePanel':'')}><div className="insRow"><h2>{resume?'Continue learning':'Course progress'}</h2>
     <Link href="/courses">All courses <ArrowUpRight size={15}/></Link></div>
-    {rows.map(c=>{
+    {rows.map((c,index)=>{
       const done=c.done+c.passed,total=c.total+c.checkpoints
       const next=c.step.startsWith('exercise')?'Exercise '+c.checkpoint:c.position?'Lesson '+c.position:'Open'
-      return <div key={c.id} className="insCourse">
+      return <div key={c.id} className={'insCourse'+(resume&&index===0?' leadCourse':'')}>
+        {resume&&index===0&&c.thumbnail&&<Link className="featureCover" href={'/courses/'+c.id}><img src={c.thumbnail} alt={c.title}/></Link>}
         <small>{c.channel} · {c.status}</small>
         <div className="insRow"><Link href={'/courses/'+c.id}>{c.title}</Link>
           {resume&&<Link className="insResume" href={'/courses/'+c.id+'/'+c.step}>{next} →</Link>}</div>
-        <progress max={total||1} value={done}/>
+        <Progress aria-label="Course completion" value={done*100/(total||1)}/>
         <div className="insRow"><small>{c.done}/{c.total} lessons · {c.passed}/{c.checkpoints} exercises</small>
           <strong>{Math.round(done*100/(total||1))}%</strong></div>
       </div>
     })}
-    {!rows.length&&<p><Link href="/courses">Choose a course or import a playlist →</Link></p>}
+    {!rows.length&&<div className="leadCourse"><h2>Choose your next course</h2><p>Open your library to start a playlist or resume a paused course.</p><Link className="insResume" href="/courses">Open library →</Link></div>}
   </div>
 }
 
@@ -74,15 +79,14 @@ export default function Overview({analytics=false}:{analytics?:boolean}){
     <div className="insMetrics">{metrics.map(m=><div key={m.label}><small><m.icon size={16}/>{m.label}</small><strong>{m.value}</strong></div>)}</div>
     {analytics&&<><small>Lifetime totals include earlier work. Charts and goals count completions recorded since tracking began. Undoing work removes its entry.</small>
       <History stats={stats}/></>}
-    <div className="insGrid">
+    <Separator className="rule"/><div className="insGrid">
       <div>
         <Courses rows={analytics?courses:active} resume={!analytics}/>
-        {!analytics&&<div className="insCard"><h2>Upcoming checkpoints</h2>
+        {!analytics&&checkpoints.length>0&&<div className="insCard"><h2>Upcoming checkpoints</h2>
           {checkpoints.map(c=><div className="insCourse" key={c.id}>
             <Link href={'/courses/'+c.id+(c.step.startsWith('exercise')?'/'+c.step:'')}>{c.title}</Link>
             <p>{c.milestone}</p><small>{c.step.startsWith('exercise')?'Exercise ready':'Exercise after lesson '+c.checkpoint}</small>
           </div>)}
-          {!checkpoints.length&&<p>Active courses with saved roadmaps show their next milestone here.</p>}
         </div>}
         {!analytics&&!!completed.length&&<div className="insCard"><h2>Completed courses</h2>
           {completed.map(c=><Link className="insItem" key={c.id} href={'/courses/'+c.id}>{c.title}</Link>)}</div>}
@@ -100,7 +104,7 @@ export default function Overview({analytics=false}:{analytics?:boolean}){
           <p>{gaps.length?gaps.map(g=>g.name).join(' · '):'No required skills marked beginner or unrated.'}</p>
           <h3>Suggested next courses</h3>
           {suggested.slice(0,4).map(({c,covers})=><div key={c.id}><Link href={'/courses/'+c.id}>{c.title}</Link><p>Covers {covers.map(n=>n.name).join(', ')}</p></div>)}
-          {!suggested.length&&<p>No matching planned or paused courses. Use “requires” and “covers” links in your graph to match skills to courses.</p>}
+          {!suggested.length&&<p>Link skills to planned courses in the Knowledge Center to see matches.</p>}
         </div>
       </div>
     </div>

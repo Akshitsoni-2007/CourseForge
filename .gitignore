@@ -1,3 +1,8 @@
+# Locally downloaded design guidance
+/.agents/skills/impeccable/
+/.agents/skills/hallmark/
+/.agents/skills/taste-skill/
+
 # Local configuration and credentials
 .env*
 !/.env.example

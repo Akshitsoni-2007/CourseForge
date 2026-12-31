@@ -126,7 +126,10 @@ export default function CourseView({id,lessonId,exerciseId}:Props){
         {!done && <option>Planned</option>}<option>In progress</option><option>Paused</option>
       </select>}
     </div>
-    <progress value={done+passed} max={course.lessons.length+checkpoints}/>
+    <div className="courseMeter flex items-center gap-4">
+      <progress aria-label="Total progress" value={done+passed} max={course.lessons.length+checkpoints}/>
+      <strong>{Math.round(100*(done+passed)/Math.max(course.lessons.length+checkpoints,1))}%</strong>
+    </div>
     {!!course.skipped && <p>{course.skipped} unavailable video(s) skipped during import.</p>}
     <Roadmap id={id} saved={course.roadmap} ai_ready={ready} provider={names[provider]} lessons={course.lessons}
       disabled={blocked} editing={setEditing} request={api} onSave={reload}

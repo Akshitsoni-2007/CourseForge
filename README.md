@@ -16,7 +16,7 @@ Turn a public YouTube playlist into a course you can finish. Organize videos int
 
 | Layer | Technology |
 | --- | --- |
-| Interface | Next.js, React, TypeScript, CSS, Lucide |
+| Interface | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, React Bits, Lucide |
 | Knowledge graph | React Flow, D3 Force |
 | API | Python, FastAPI, SQLModel |
 | Storage | PostgreSQL 17 with Docker Compose or local SQLite |
@@ -67,6 +67,12 @@ npm.cmd run dev
 
 Open [CourseForge](http://127.0.0.1:3000) or browse the [FastAPI documentation](http://127.0.0.1:8000/docs).
 
+## Interface
+
+The library supports list and grid layouts, channel search and playlist import in a dialog. The dashboard shows your latest active course first. Geist and Newsreader are served locally. Tailwind utilities use the same light and dark colors as the graph and course views.
+
+Shared controls come from [shadcn/ui](https://ui.shadcn.com/) and the weekly counter uses [React Bits](https://reactbits.dev/). Their source and license notices are in [the UI directory](frontend/app/components/ui).
+
 ## AI usage and privacy
 
 Playlist imports, basic progress tracking, manual graph editing and analytics work without an AI key. For generated roadmaps, exercises and topic suggestions, add a [Groq](https://console.groq.com/keys) or [NVIDIA](https://build.nvidia.com/) key in **AI settings**.
@@ -94,10 +100,11 @@ cd frontend
 node tests/navigation.mjs
 node tests/knowledge.mjs
 node tests/insights.mjs
+node tests/studio.mjs
 ```
 
 ## Roadmap
 
-- Refine the interface across desktop and mobile.
+- Expand accessibility checks across desktop and mobile.
 - Add authentication and isolate each learner’s data.
 - Harden the application and prepare deployment documentation.

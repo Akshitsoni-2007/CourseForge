@@ -4,6 +4,8 @@ import { ExternalLink, CheckCircle2, KeyRound } from 'lucide-react'
 import { names, settings, links } from './services/api'
 import type { Provider } from './types'
 import { useAI } from './components/Shell'
+import {Button} from './components/ui/button'
+import {Input} from './components/ui/input'
 import './settings.css'
 
 export default function AISettings(){
@@ -52,7 +54,7 @@ export default function AISettings(){
   return <div className="settingsBox">
       <h1>AI settings</h1>
       {settingsError && <div role="alert">{settingsError}<button onClick={refreshSettings}>Retry</button></div>}
-      <p>Use your own key for roadmaps and exercises. Only the active provider receives generation requests.</p>
+      <p>Choose a provider for roadmaps, exercises and topic suggestions. Only the active provider receives generation requests.</p>
       <div className="providers">
         {(['groq','nvidia'] as const).map(p=><button key={p} aria-pressed={p===choice} disabled={busy}
           onClick={()=>{clear();choose(p)}}>
@@ -62,7 +64,7 @@ export default function AISettings(){
       </div>
       <div className="line"><label htmlFor="providerKey">{saved?'Replace key':'API key'}</label>
         <a href={links[choice]} target="_blank" rel="noreferrer">Get a key <ExternalLink size={13}/></a></div>
-      <input ref={input} id="providerKey" type="password" autoComplete="off" spellCheck={false} maxLength={512}
+      <Input ref={input} id="providerKey" type="password" autoComplete="off" spellCheck={false} maxLength={512}
         placeholder={saved?'Key saved for this session':'Paste your '+names[choice]+' key'} disabled={busy}
         onChange={e=>{setTyped(!!e.target.value.trim());warn('');notify('')}}/>
       <div className="line">
@@ -70,9 +72,9 @@ export default function AISettings(){
         {saved && <button className="danger" disabled={busy} onClick={()=>run('remove')}>Remove key</button>}
       </div>
       <div className="actions">
-        <button className="primary" disabled={busy||(!typed&&(!saved||active))} onClick={()=>run('save')}>
-          <KeyRound size={15}/>{typed||!saved?'Save & use':'Use '+names[choice]}</button>
-        <button disabled={busy||!saved||typed} onClick={()=>run('test')}>Test connection</button>
+        <Button disabled={busy||(!typed&&(!saved||active))} onClick={()=>run('save')}>
+          <KeyRound size={15}/>{typed||!saved?'Save & use':'Use '+names[choice]}</Button>
+        <Button variant="outline" disabled={busy||!saved||typed} onClick={()=>run('test')}>Test connection</Button>
       </div>
       {busy&&<p role="status">Working…</p>}
       {note&&<p role="status"><CheckCircle2 size={15}/> {note}</p>}

@@ -1,6 +1,10 @@
+import '@fontsource-variable/geist/index.css'
+import '@fontsource-variable/newsreader/index.css'
+import './tokens.css'
 import './style.css'
 import './roadmap.css'
 import './navigation.css'
+import './studio.css'
 import Shell from './components/Shell'
 import type { ReactNode } from 'react'
 

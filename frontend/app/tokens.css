@@ -1,0 +1,38 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where(.dark,.dark *));
+@theme inline {
+  --color-background:var(--paper);
+  --color-foreground:var(--ink);
+  --color-primary:var(--accent);
+  --color-primary-foreground:var(--on);
+  --color-secondary:var(--soft);
+  --color-secondary-foreground:var(--ink);
+  --color-muted-foreground:var(--sub);
+  --color-input:var(--border);
+  --color-ring:var(--accent);
+  --color-border:var(--border);
+  --color-accent:var(--soft);
+  --color-accent-foreground:var(--ink);
+}
+:root,.shell.studio{
+  --bg:#faf9f6;--paper:#fffefa;--ink:#22221f;--sub:#64635e;--border:#e2dfd7;--accent:#3c4cb2;--on:#fff;--soft:#eceefa;
+  --side:#f1f0eb;--brand:#343e99;--track:#e8e6df;--book:"Newsreader Variable",Georgia,serif;
+}
+html.dark,.dark .shell.studio{
+  --bg:#171819;--paper:#202123;--ink:#f3f2ec;--sub:#b5b4ae;--border:#363739;--accent:#b0bcff;--on:#141831;--soft:#2c3045;
+  --side:#131415;--brand:#4654bd;--track:#393a3c;
+}
+body{font-family:"Geist Variable",system-ui,sans-serif}
+[data-slot]{border-color:var(--border)}
+[data-slot="dialog-content"]{color:var(--ink);background:var(--paper);border:1px solid var(--border);padding:30px}
+[data-slot="dialog-content"] h2{margin:0;font:500 30px/1.2 var(--book)}
+[data-slot="dialog-content"] p{margin:0}
+[data-slot="dialog-content"] form{display:grid;gap:18px;background:none;border:0;margin:4px 0;padding:0;box-shadow:none}
+[data-slot="dialog-content"] input{border:1px solid var(--border);height:44px}
+[data-slot="dialog-close"]{padding:4px}
+[data-slot="button"][data-variant="default"],.studio [data-slot="button"][data-variant="default"]{background:var(--accent);color:var(--on);padding:0 16px;border-radius:7px;font-weight:550}
+[data-slot="button"]:hover{filter:brightness(1.08)}
+[data-slot="progress"]{height:5px;background:var(--track)}
+[data-slot="progress-indicator"]{background:var(--accent)}
