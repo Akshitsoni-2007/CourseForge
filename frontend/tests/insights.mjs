@@ -1,12 +1,14 @@
+import {site,authenticate} from './session.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome'})
 try{
   const page=await browser.newPage()
+  await authenticate(page)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(10000)
-  const root='http://127.0.0.1:3000'
+  const root=site
   for(const path of ['/dashboard','/analytics']){
     await page.goto(root+path)
     await page.locator('.insMetrics').waitFor()

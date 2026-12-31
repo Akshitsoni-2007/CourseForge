@@ -1,0 +1,13 @@
+.env*
+.venv/
+__pycache__/
+.pytest_cache/
+*.db*
+*.sqlite*
+*.log
+backups/
+test_*.py
+check_*.py
+setup_auth.py
+assign_library.py
+migrate_local.py

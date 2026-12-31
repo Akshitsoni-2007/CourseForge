@@ -1,3 +1,4 @@
+import {site,authenticate} from './session.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {setTimeout as delay} from 'node:timers/promises'
@@ -5,7 +6,8 @@ import {setTimeout as delay} from 'node:timers/promises'
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true})
 try{
   const page=await browser.newPage({viewport:{width:1200,height:850}})
-  const root='http://127.0.0.1:3000'
+  await authenticate(page)
+  const root=site
   const errors=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.setDefaultTimeout(15000)

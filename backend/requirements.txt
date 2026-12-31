@@ -5,3 +5,6 @@ psycopg[binary]
 httpx
 python-dotenv
 pytest
+PyJWT[crypto]
+cryptography
+alembic

@@ -1,8 +1,10 @@
+import {site,authenticate} from './session.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 
 const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome'})
 const page=await browser.newPage({viewport:{width:1280,height:900}})
+await authenticate(page)
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.setDefaultTimeout(8000)
@@ -26,7 +28,7 @@ try{
     if(req.method()==='POST')return route.fulfill({json:{topics:{skills:['Loops'],prerequisites:['Algebra'],subjects:['Programming'],concepts:[]},cached:true}})
     return route.fulfill({json:graph})
   })
-  await page.goto('http://127.0.0.1:3000/knowledge',{timeout:45000})
+  await page.goto(site+'/knowledge',{timeout:45000})
   await button('Analyze course').click()
   await save(()=>button('Add to graph').click())
   await page.locator('.kgDot.Skill').first().waitFor()

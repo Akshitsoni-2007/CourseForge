@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import {CircleUserRound} from 'lucide-react'
 import {usePathname} from 'next/navigation'
 import {BookOpen,ChartNoAxesColumn,LayoutGrid,Network,Moon,Sun,Settings2,PanelLeft} from 'lucide-react'
 import {createContext,useContext,useState,useEffect,useCallback,type ReactNode} from 'react'
@@ -44,6 +45,7 @@ export default function Shell({children}:{children:ReactNode}){
           return <Link key={name} title={name} aria-label={name} href={href} aria-current={path.startsWith(href)?'page':undefined}><Icon size={18}/><span>{name}</span></Link>
         })}
       </div>
+      <Link href="/account" className="profileLink" title="Account" aria-label="Account" aria-current={path==='/account'?'page':undefined}><CircleUserRound size={18}/><span>Account</span></Link>
       <Link className="settingsBtn" href="/settings" aria-label="AI settings" aria-current={path==='/settings'?'page':undefined}>
         <Settings2 size={18}/><span>AI settings</span>
       </Link>

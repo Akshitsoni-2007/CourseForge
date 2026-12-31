@@ -1,0 +1,7 @@
+.env*
+.local-mail/
+.next/
+node_modules/
+tests/
+cache/
+*.log

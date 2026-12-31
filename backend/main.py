@@ -17,11 +17,31 @@ import roadmaps
 import exercises
 import knowledge
 import activity
+import identity
+import cloudstate
+import workspaces
 from sqlalchemy import delete
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
-engine = create_engine(os.getenv("DATABASE_URL") or f"sqlite:///{ROOT}/backend/courses.db")
+database_url = os.getenv("DATABASE_URL")
+hosted = os.getenv("VERCEL") == "1"
+if hosted:
+    from urllib.parse import urlsplit
+    from sqlalchemy.pool import NullPool
+    required = ("DATABASE_URL", "AUTH_ISSUER", "AUTH_JWKS_URL", "CF_PROXY_SECRET", "CF_AI_ENCRYPTION_KEY", "YOUTUBE_API_KEY")
+    if any(not os.getenv(name) for name in required):
+        raise RuntimeError("Missing backend deployment variables; see docs/deployment.md.")
+    if not database_url.startswith("postgresql+psycopg://") or urlsplit(database_url).hostname in ("localhost", "127.0.0.1"):
+        raise RuntimeError("Configure a cloud PostgreSQL DATABASE_URL.")
+    if not os.environ["AUTH_ISSUER"].startswith("https://") or os.environ["AUTH_JWKS_URL"] != os.environ["AUTH_ISSUER"] + "/api/auth/jwks":
+        raise RuntimeError("Use the canonical frontend HTTPS origin for authentication.")
+    if len(os.environ["CF_PROXY_SECRET"]) < 32:
+        raise RuntimeError("CF_PROXY_SECRET must be at least 32 characters.")
+    cloudstate.cipher()
+    engine = create_engine(database_url, poolclass=NullPool, connect_args={"connect_timeout": 8, "prepare_threshold": None})
+else:
+    engine = create_engine(database_url or f"sqlite:///{ROOT}/backend/courses.db")
 
 
 class Course(SQLModel, table=True):
@@ -48,16 +68,19 @@ class Lesson(SQLModel, table=True):
 
 @asynccontextmanager
 async def lifespan(app):
-    SQLModel.metadata.create_all(engine)
+    if engine.dialect.name == "sqlite":
+        SQLModel.metadata.create_all(engine)
     yield
 
 
-app = FastAPI(title="CourseForge", lifespan=lifespan)
+app = FastAPI(title="CourseForge", lifespan=lifespan, dependencies=[Depends(identity.authorize)],
+              docs_url=None if hosted else "/docs", redoc_url=None if hosted else "/redoc",
+              openapi_url=None if hosted else "/openapi.json")
 app.include_router(providers.router)
 
 
-def session():
-    with Session(engine) as db:
+def session(request: Request):
+    with Session(workspaces.workspace(engine, request.state.user)) as db:
         yield db
 
 

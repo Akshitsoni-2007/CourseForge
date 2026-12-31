@@ -1,8 +1,8 @@
-# CourseForge
+﻿# CourseForge
 
 Turn a public YouTube playlist into a course you can finish. Organize videos into modules, practice at checkpoints, and connect what you learn in a personal knowledge graph.
 
-**Local, single-user application** · [Quick start](#quick-start) · [User guide](docs/guide.md) · [Architecture](docs/architecture.md)
+**Account-based learning workspace** Â· [Quick start](#quick-start) Â· [User guide](docs/guide.md) Â· [Architecture](docs/architecture.md)
 
 ## How it works
 
@@ -19,12 +19,12 @@ Turn a public YouTube playlist into a course you can finish. Organize videos int
 | Interface | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, React Bits, Lucide |
 | Knowledge graph | React Flow, D3 Force |
 | API | Python, FastAPI, SQLModel |
-| Storage | PostgreSQL 17 with Docker Compose or local SQLite |
+| Storage | PostgreSQL 17, Alembic and Better Auth |
 | Integrations | YouTube Data API v3, Groq, NVIDIA NIM |
 
 ## Quick start
 
-The commands below use PowerShell from the repository root. The development environment uses Python 3.14 and Node.js 24. Docker Desktop is optional for SQLite.
+The commands below use PowerShell from the repository root. The development environment uses Python 3.14 and Node.js 24. Start Docker Desktop before setup.
 
 ### 1. Install dependencies
 
@@ -37,17 +37,22 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 
 Enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and set `YOUTUBE_API_KEY` in the root `.env` for playlist imports. Restrict the key to that API.
 
-### 2. Choose storage
+### 2. Configure account storage
 
-**SQLite** works out of the box. Leave `DATABASE_URL` commented out and the API will create `backend/courses.db`.
-
-**PostgreSQL** is the primary development setup. For a fresh database, start Docker Desktop, set a unique URL-safe `POSTGRES_PASSWORD` in `.env`, then uncomment `DATABASE_URL` and replace the password placeholder with the same value. Run:
+Use PostgreSQL for Phase 7. For a new database, set a strong URL-safe POSTGRES_PASSWORD in the root .env and use the same value in DATABASE_URL. Keep existing database credentials unchanged. Back up existing data before migration.
 
 ```powershell
 docker compose up -d db
+cd backend
+.venv\Scripts\python.exe setup_auth.py
+cd ../frontend
+node --env-file=.env.local --import tsx migrate-auth.ts
+cd ../backend
+.venv\Scripts\python.exe -m alembic upgrade head
+cd ..
 ```
 
-Switching databases does not copy existing records. See the [migration notes](docs/guide.md#one-time-move-from-sqlite-to-local-postgresql) before switching an existing library.
+Run setup_auth.py once. It creates frontend/.env.local without overwriting an existing file. Keep both environment files private.
 
 ### 3. Start the API and frontend
 
@@ -55,7 +60,7 @@ In one terminal:
 
 ```powershell
 cd backend
-.venv\Scripts\python.exe -m uvicorn main:app --reload
+.venv\Scripts\python.exe -m uvicorn main:app --reload --no-access-log
 ```
 
 In a second terminal:
@@ -79,7 +84,35 @@ Playlist imports, basic progress tracking, manual graph editing and analytics wo
 
 Generation sends selected course metadata to the active provider. CourseForge caches results to limit repeat requests. Connection tests also use provider quota. AI keys stay in server memory for up to eight hours or until the API restarts.
 
-**Keep the app on localhost.** Courses and generated content are shared across browser sessions. Authentication and per-user isolation are planned before public deployment.
+## Account setup
+
+Open http://127.0.0.1:3000. New accounts use Google OAuth. Email registration, verification emails and password reset are disabled.
+
+New accounts must use gmail.com, outlook.com, hotmail.com, live.com, yahoo.com, icloud.com, proton.me or protonmail.com. Add reviewed institutional domains to CF_TRUSTED_DOMAINS as a comma-separated list. Exact domain matching excludes other providers, including legitimate custom domains. Google supplies verified identity information.
+
+Use Account to change your password or revoke sessions. A password change revokes other sessions. BYOK keys remain temporary. Permanent account deletion is disabled.
+
+### Existing library
+
+Verify your account before adding any new data. Stop FastAPI and run the following in backend, substituting your verified email.
+
+```powershell
+.venv\Scripts\python.exe assign_library.py you@example.com
+.venv\Scripts\python.exe assign_library.py you@example.com --apply
+```
+
+The first command previews the course count. The second associates the existing public schema with one account. It refuses to replace personalized work or reassign a claimed library. Restart FastAPI afterwards.
+
+### Production configuration
+
+For separate Vercel deployments, follow [the Vercel deployment guide](docs/deployment.md). The hosted configuration uses encrypted shared AI state and database-backed rate limits instead of the local single-worker setup described below.
+
+- Serve Next.js over HTTPS and keep FastAPI and PostgreSQL private. Use the same PostgreSQL database for AUTH_DATABASE_URL (postgresql://) and DATABASE_URL (postgresql+psycopg://).
+- Set a persistent random BETTER_AUTH_SECRET, BETTER_AUTH_URL and matching backend AUTH_ISSUER to the canonical HTTPS origin (no trailing slash). Set AUTH_JWKS_URL to the frontend /api/auth/jwks endpoint. Set INTERNAL_API_URL to the private FastAPI origin.
+- Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Register /api/auth/callback/google on the canonical origin.
+- Legacy local identities remain blocked in production. Use a fresh cloud database or arrange a safe identity migration.
+- Rate limits share a counter per route by default. Set CF_TRUSTED_IP_HEADER only behind a trusted proxy which overwrites that header and blocks direct connections.
+- Run the database migrations before serving traffic. Keep one API worker while session keys and request limits are in memory. Validate OAuth, backups, session revocation and proxy rate limits before public launch.
 
 ## Verification
 
@@ -93,18 +126,11 @@ npm.cmd test --prefix frontend
 npm.cmd run build --prefix frontend
 ```
 
-With both servers running and Chrome installed:
+After building, run the isolated integration and Chrome tests from backend. The local PostgreSQL role needs permission to create a temporary database.
 
 ```powershell
-cd frontend
-node tests/navigation.mjs
-node tests/knowledge.mjs
-node tests/insights.mjs
-node tests/studio.mjs
+cd backend
+.venv\Scripts\python.exe check_auth.py --browser
 ```
 
-## Roadmap
-
-- Expand accessibility checks across desktop and mobile.
-- Add authentication and isolate each learner’s data.
-- Harden the application and prepare deployment documentation.
+The suite starts its own servers on ports 3107 and 8107. It deletes only the randomly named test database it creates.

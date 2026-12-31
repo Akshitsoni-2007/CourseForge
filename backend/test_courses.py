@@ -25,6 +25,11 @@ def respond(req):
 
 @pytest.fixture
 def api(tmp_path, monkeypatch):
+    def signed_in(request: main.Request):
+        request.state.user = "test"
+        request.state.login = "test-login"
+    monkeypatch.setitem(main.app.dependency_overrides, main.identity.authorize, signed_in)
+    monkeypatch.setattr(main.workspaces, "workspace", lambda engine, uid: engine)
     monkeypatch.setattr(main, "engine", create_engine(f"sqlite:///{tmp_path}/test.db"))
     with TestClient(main.app) as client:
         yield client

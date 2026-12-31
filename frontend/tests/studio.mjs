@@ -1,10 +1,12 @@
+import {site,authenticate} from './session.mjs'
 import {chromium} from 'playwright-core'
 const browser=await chromium.launch({channel:'chrome'})
 const page=await browser.newPage()
+await authenticate(page)
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 try{
-await page.goto('http://127.0.0.1:3000/courses')
+await page.goto(site+'/courses')
 const search=page.getByLabel('Search courses')
 await page.getByRole('button',{name:'Import playlist'}).click()
 await page.getByRole('dialog').waitFor()
@@ -21,7 +23,7 @@ await page.reload()
 await page.locator('.studio.compact').waitFor()
 await page.getByLabel('Compact navigation').click()
 for(const path of ['courses','dashboard','analytics','knowledge','settings']){
- await page.goto('http://127.0.0.1:3000/'+path)
+ await page.goto(site+'/'+path)
  await page.locator('main h1').first().waitFor({timeout:10000})
  for(const mode of ['dark','light']){
  await page.getByLabel('Toggle theme').click()

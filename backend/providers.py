@@ -1,4 +1,5 @@
-"""Per-browser AI credentials. One local worker, no database or environment keys."""
+"""Temporary BYOK credentials. Shared encrypted state on serverless deployments."""
+import cloudstate
 import json
 import secrets
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ class Settings:
     keys: dict = field(default_factory=dict, repr=False)
     verified: set = field(default_factory=set)
     expires: float = field(default_factory=lambda: monotonic() + TTL)
+    version: int = 0
 
     def public(self):
         return dict(active=self.active, configured=list(self.keys), verified=sorted(self.verified),
@@ -39,12 +41,19 @@ lock = Lock()
 
 
 def current(request):
+    if cloudstate.enabled():
+        result = cloudstate.load(request)
+        if not result:
+            return Settings()
+        data, version, expires = result
+        return Settings(active=data["active"], keys=data["keys"], verified=set(data["verified"]),
+                        expires=expires, version=version)
     # Called with lock held. Only an opaque random identifier reaches cookies.
     now = monotonic()
     for sid in list(sessions):
         if sessions[sid].expires <= now:
             del sessions[sid]
-    return sessions.get(request.cookies.get(COOKIE), Settings())
+    return sessions.get((request.state.user, request.state.login, request.cookies.get(COOKIE)), Settings())
 
 
 def guard(request):
@@ -74,7 +83,11 @@ def status(request: Request, response: Response):
 
 
 def store(request, response, s):
-    previous = sessions.pop(request.cookies.get(COOKIE), None)
+    if cloudstate.enabled():
+        cloudstate.save(request, s, TTL)
+        response.headers["Cache-Control"] = "no-store"
+        return s.public()
+    previous = sessions.pop((request.state.user, request.state.login, request.cookies.get(COOKIE)), None)
     if s.keys:
         if previous is None:
             # Drop keys even if the browser never returns.
@@ -82,7 +95,7 @@ def store(request, response, s):
             timer.daemon = True
             timer.start()
         token = secrets.token_urlsafe(32)
-        sessions[token] = s
+        sessions[(request.state.user, request.state.login, token)] = s
         response.set_cookie(COOKIE, token, path="/api", httponly=True, samesite="strict",
                             secure=request.url.scheme == "https")
     else:
@@ -156,7 +169,7 @@ def adapt(payload, provider, task):
 
 def complete_json(payload, conn):
     if not conn.key:
-        raise HTTPException(409, "Connect your key in AI settings first. Sessions expire after 8 hours or a backend restart.")
+        raise HTTPException(409, "Connect your key in AI settings first. Keys expire after 8 hours or when your login ends.")
     if payload["model"] != MODELS[conn.provider]:
         raise HTTPException(409, "AI provider mismatch. Refresh the page.")
     try:
@@ -200,8 +213,12 @@ def test_connection(provider: str, request: Request, response: Response):
     except (ValueError, TypeError):
         raise HTTPException(502, "Connection succeeded but the structured reply was invalid.") from None
     with lock:
-        if current(request) is not s or s.keys.get(provider) != conn.key:
+        latest = current(request)
+        changed = latest.version != s.version if cloudstate.enabled() else latest is not s
+        if changed or latest.keys.get(provider) != conn.key:
             raise HTTPException(409, "Settings changed. Please retry.")
         s.verified.add(provider)
+        if cloudstate.enabled():
+            return dict(**store(request, response, s), usage=usage)
         response.headers["Cache-Control"] = "no-store"
         return dict(**s.public(), usage=usage)
