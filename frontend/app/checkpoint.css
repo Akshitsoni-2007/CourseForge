@@ -1,0 +1,21 @@
+.checkpoint{margin-top:20px;padding:22px;background:var(--paper);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;overflow-wrap:anywhere}
+.checkpoint .actions{color:var(--accent)}
+.checkpoint small{display:block;margin:9px 0}
+.checkpoint button{margin:12px 0}
+.exerciseText{line-height:1.75;margin:12px 0 20px;min-width:0;overflow-wrap:anywhere}
+.exerciseText p{white-space:pre-line;color:inherit;margin:8px 0}
+.exerciseText ol,.exerciseText ul{padding-inline-start:1.6rem;margin:10px 0}
+.exerciseText li{padding-left:6px;margin:10px 0;white-space:pre-line}
+.exerciseText li::marker{font-weight:650;color:var(--accent)}
+.exerciseText code{font: .91em/1.65 Consolas,monospace}
+.exerciseText :not(pre)>code{background:var(--soft);color:var(--ink);padding:2px 5px;border-radius:5px;white-space:pre-wrap;box-decoration-break:clone}
+.exerciseText pre{max-width:100%;overflow-x:auto;white-space:pre;overflow-wrap:normal;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--bg);tab-size:4}
+.exerciseText blockquote{border-left:3px solid var(--accent);padding-left:12px;margin-left:0}
+.exerciseText h1,.exerciseText h2,.exerciseText h3{font-size:1.1rem;letter-spacing:normal;margin:16px 0 8px}
+.checkpoint .answer{border-top:1px solid var(--border);padding-top:16px}
+.lockedLesson{background:var(--bg);color:var(--sub)}
+.module.lockedModule{background:var(--bg)}
+.module.lockedModule summary{color:var(--sub)}
+.lesson span{flex:1}
+.module,.lesson,.checkpoint{scroll-margin-top:180px}
+@media(max-width:600px){.checkpoint{padding:14px}.checkpoint .primary{font-size:14px;padding:10px}}

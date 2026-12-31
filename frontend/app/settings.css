@@ -1,0 +1,14 @@
+.settingsBtn{margin-left:auto;font-size:14px}
+.settingsBox{background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:20px;padding:clamp(18px,4vw,30px);width:min(520px,95vw);max-height:90dvh;box-shadow:0 25px 90px #10102030}
+.settingsBox::backdrop{background:#11132d77;backdrop-filter:blur(4px)}
+.settingsBox h2{font-size:26px;letter-spacing:-.8px;margin:12px 0 6px}
+.settingsBox a{flex:none;color:var(--accent)}
+.providers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+.providers button{display:block;text-align:left;border:1px solid var(--border);padding:14px;line-height:1.5;border-radius:12px}
+.providers button[aria-pressed=true]{border-color:var(--accent)}
+.settingsBox small{display:block;font-size:13px;font-weight:400}
+.settingsBox input{background:var(--bg);border:1px solid var(--border);border-radius:10px;width:100%;padding:12px;margin:8px 0}
+.settingsBox .actions{margin:18px 0}
+.settingsBox .line{min-height:34px}
+.settingsBox [role=status]{color:var(--accent)}
+@media(max-width:620px){.settingsBtn span,.settingsBtn b{display:none}.providers button{padding:10px}.settingsBox .actions button{font-size:13px}}

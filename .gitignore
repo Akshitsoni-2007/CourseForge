@@ -1,0 +1,55 @@
+# Local configuration and credentials
+.env*
+!/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json
+.npmrc
+
+# Databases, exports and backups
+*.db
+*.db-*
+*.db.*
+*.sqlite*
+*.dump
+*.backup
+*.sql.gz
+/backups/
+/backend/backups/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+
+# Next.js, TypeScript and local tooling
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/frontend/cache/
+/frontend/out/
+/frontend/dist/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp

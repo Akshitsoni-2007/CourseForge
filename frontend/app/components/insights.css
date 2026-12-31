@@ -1,0 +1,51 @@
+.ins{font-size:14px;--rule:1px solid var(--border)}
+.insRow,.ins h2,.ins a,.insMetrics small,.insKey,.insTabs{display:flex;align-items:center;gap:8px}
+.insRow{justify-content:space-between;flex-wrap:wrap}
+.ins h1{font-size:34px;margin:0}
+.ins h2{margin:0;font-size:18px}
+.ins h3{font-size:14px;margin:22px 0 0}
+.ins a{flex:none;max-width:100%;font-weight:600;color:var(--accent);font-size:13px}
+.ins a:hover{text-decoration:underline}
+.ins small{font-size:12px}
+.insMetrics,.insGrid,.insTotals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.insMetrics>div,.insCard{padding:22px;border:var(--rule);background:var(--paper);border-radius:17px;min-width:0;box-shadow:0 4px 14px #12103504}
+.insMetrics svg,.ins h2 svg{color:var(--accent)}
+.insMetrics strong,.insTotals strong,.insGoal>strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}
+.insGrid{grid-template-columns:minmax(0,1.6fr) minmax(315px,1fr);align-items:start;gap:18px;margin:18px 0}
+.insGrid>div{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.insCard{overflow-wrap:anywhere}
+.ins>.insCard{margin-top:18px}
+.insCard p{font-size:13px;margin-bottom:8px}
+.insCourse,.insItem{border-top:var(--rule);padding-top:16px;margin-top:16px}
+.insCourse a:not(.insResume){font-size:16px;color:var(--ink);flex:1;min-width:min(175px,100%)}
+.insCourse>.insRow{margin-top:6px}
+.ins a.insResume{background:var(--accent);color:var(--paper);padding:8px 12px;border-radius:9px}
+.ins progress{display:block;margin:12px 0 6px;height:6px}
+.insGoal{background:linear-gradient(130deg,var(--soft),var(--paper) 85%)}
+.insGoal form{margin:10px 0 0;padding:5px}
+.insLevel{display:grid;grid-template-columns:88px 1fr 24px;align-items:center;gap:12px;font-size:13px;margin:10px 0}
+.insLevel progress{margin:0;min-width:0}
+.insLevel:nth-of-type(2) progress::-webkit-progress-value{background:var(--sub)}
+.insTabs{gap:0;background:var(--bg);padding:4px;border-radius:11px}
+.insTabs button{font-size:12px;padding:7px 10px}
+.insTotals button,.insTotals>div{display:block;text-align:left;padding:10px;color:var(--sub);font-size:12px;text-transform:capitalize}
+.insTotals strong{font-size:21px;margin:0;color:var(--ink)}
+.insPlot{height:142px;display:flex;align-items:end;gap:clamp(2px,.7vw,10px);background:repeating-linear-gradient(to top,var(--border) 0 1px,transparent 1px 33.33%);margin:40px 0}
+.insPlot>div{position:relative;flex:1;height:100%;display:flex;align-items:end;justify-content:center;min-width:0;cursor:pointer}
+.insPlot>div:is(:hover,:focus-visible){background:var(--soft);border-radius:5px}
+.insPlot span{display:block;width:100%;max-width:52px;border-radius:5px 5px 0 0;background:var(--border);text-align:center;font-size:11px;line-height:0;text-indent:0}
+.insPlot span.filled{background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 58%,var(--paper)));padding-top:0;line-height:18px;color:transparent}
+.insPlot small{position:absolute;top:105%;white-space:nowrap;font-size:11px}
+.insScroll{overflow-x:auto;padding:16px 0}
+.insHeat{min-width:720px;display:grid;grid-template-columns:repeat(53,1fr);gap:3px}
+.insHeat>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.insHeat small{flex:0 0 20px;white-space:nowrap;overflow-wrap:normal}
+.insHeat i{width:100%;flex:none}
+.ins [data-v]{display:block;aspect-ratio:1;border-radius:3px;background:var(--border)}
+.ins [data-v="1"]{background:color-mix(in srgb,var(--accent) 34%,var(--paper))}
+.ins [data-v="2"]{background:color-mix(in srgb,var(--accent) 56%,var(--paper))}
+.ins [data-v="3"]{background:color-mix(in srgb,var(--accent) 78%,var(--paper))}
+.ins [data-v="4"]{background:var(--accent)}
+.insKey i{width:12px}
+.insKey{gap:4px}
+@media(max-width:800px){.insGrid{grid-template-columns:100%}.insMetrics,.insTotals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.insCard,.insMetrics>div{padding:15px}.insMetrics strong{font-size:22px}.insPlot>div:nth-child(even) small{display:none}.insPlot{margin-inline:8px}.ins h1{font-size:28px}}

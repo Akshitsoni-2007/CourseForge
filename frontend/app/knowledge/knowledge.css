@@ -1,0 +1,80 @@
+main:has(.kg){width:min(1440px,94%);padding:28px 0}
+.kg{font-size:14px;--line:1px solid var(--border)}
+.kgRow,.kgBar label,.kgLegend span,.kgPanel small,.kgPanel a{display:flex;align-items:center;gap:8px}
+.kgRow{justify-content:space-between;flex-wrap:wrap}
+.kgHeading{margin-bottom:20px}
+.kgHeading h1{font-size:30px;margin:0}
+.kgHeading p{margin:5px 0 0}
+.kgFrame{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--paper);border:var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 28px #151a3506}
+.kgCanvas{display:grid;grid-template-rows:auto 1fr auto;min-width:0;height:clamp(540px,calc(100dvh - 240px),950px)}
+.kgBar,.kgLegend{padding:12px 16px;justify-content:flex-start}
+.kgBar{border-bottom:var(--line)}
+.kgBar label{flex:1;min-width:130px;color:var(--sub)}
+.kgBar input{min-width:0;width:100%;padding:6px}
+.kg select,.kgPanel input:not([type=checkbox]){border:var(--line);padding:8px;border-radius:8px;font-size:13px;max-width:100%;min-width:0}
+.kgMap{position:relative;min-height:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--soft) 45%,var(--paper)),var(--bg))}
+.kgEmpty{display:grid;place-items:center;height:100%;color:var(--sub)}
+.kgResults{position:absolute;top:8px;left:10px;max-width:80%;background:var(--paper);border-radius:10px;box-shadow:0 6px 20px #1112}
+.kgLegend{border-top:var(--line);gap:16px;color:var(--sub);font-size:12px}
+.kgLegend button{margin-left:auto;padding:4px}
+.kg .Course{--dot:#8876fa}
+.kg .Subject{--dot:#da943a}
+.kg .Skill{--dot:#19b196}
+.kg .Concept{--dot:#489aeb}
+.kg i{display:inline-block;background:var(--dot);border-radius:50%;width:8px;height:8px}
+.kgDot{width:144px;height:36px;text-align:center;color:var(--ink);display:grid;justify-items:center;align-content:center;position:relative}
+.kgDot i{width:18px;height:18px;box-shadow:0 0 0 5px color-mix(in srgb,var(--dot) 16%,transparent),0 0 0 1px var(--paper);transition:transform .18s}
+.kgDot.Course i{width:30px;height:30px}
+.kgDot.Subject i{width:24px;height:24px}
+.kgDot.chosen i,.kgDot:hover i{transform:scale(1.14);outline:1px solid var(--dot);outline-offset:5px}
+.kgDot span,.kgDot small{position:absolute;top:43px;max-width:144px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;font-weight:600;line-height:16px;overflow-wrap:anywhere;text-shadow:0 0 4px var(--paper);background:color-mix(in srgb,var(--bg) 90%,transparent);border-radius:4px}
+.kgDot small{top:78px;font-weight:400;font-size:11px}
+.kgDot .react-flow__handle{left:50%;right:auto;top:50%;transform:translate(-50%,-50%);opacity:0;pointer-events:none!important}
+.kgMap .react-flow{--xy-controls-button-background-color:var(--paper);--xy-controls-button-color:var(--ink);--xy-controls-button-border-color:var(--border);--xy-controls-button-background-color-hover:var(--soft)}
+.kgPanel{min-width:0;margin:0;padding:22px;border:none;border-left:var(--line);overflow:auto;max-height:clamp(540px,calc(100dvh - 240px),950px);overflow-wrap:anywhere}
+.kgPanel h2{margin:8px 0 16px}
+.kgPanel h3{font-size:13px;margin:22px 0 10px;padding-top:18px;border-top:var(--line)}
+.kgPanel p,.kgPanel label,.kgPanel summary{font-size:13px;color:var(--sub)}
+.kgPanel summary{margin-top:16px;cursor:pointer}
+.kgPanel a{flex:none;color:var(--accent);font-weight:600;font-size:13px}
+.kgPanel form{display:grid;grid-template-columns:minmax(0,1fr);margin:14px 0;box-shadow:none;padding:12px}
+.kgPanel form button,.kg .kgPrimary,.kg .kgPrimary:hover{justify-content:center;background:#5749d7;color:white;padding:10px 14px;font-size:13px}
+.kgPanel label select{display:block;width:100%;margin-top:6px}
+.kgLink{display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:var(--line);padding:7px 0}
+.kgLink button,.kgRating button,.kgResults button{padding:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.kgLink select{padding:4px;font-size:12px}
+.kgRating{margin:10px 0}
+.kgDanger{color:#de6166}
+@media(max-width:960px){.kgFrame{grid-template-columns:100%}.kgPanel{border:0;border-top:var(--line);max-height:none}.kgCanvas{height:60dvh;min-height:410px}.kgLegend{gap:8px}.kgBar,.kgLegend{padding:10px}.kgBar button{padding:5px}.kgBar select{max-width:110px}.navPages{overflow:auto;gap:2px;font-size:13px}.navPages a{padding:6px}}
+/* Graph surface and node hierarchy */
+.kgFrame{box-shadow:0 10px 34px #151a350a,0 2px 5px #151a3505}
+.kgMap{background:radial-gradient(ellipse at 16% 12%,#9475ff16,transparent 62%),radial-gradient(ellipse at 93% 96%,#28b9b514,transparent 55%),var(--bg)}
+.kgBar label{background:var(--bg);border:1px solid transparent;padding:1px 10px;border-radius:9px}
+.kgBar label:focus-within{border-color:var(--accent)}
+.kgBar input{outline:none;color:var(--ink)}
+.kgBar button,.kgBar select,.kgLegend button{font-size:13px;border:var(--line);padding:7px 10px}
+.kgBar button{color:var(--accent);background:var(--soft);border-color:transparent}
+.kgLegend button{font-size:12px;border-color:transparent}
+.kgLegend span i,.kgPanel small i{box-shadow:0 0 0 3px color-mix(in srgb,var(--dot) 15%,transparent)}
+.kg .Course{--dot:#7959ee}
+.kg .Skill{--dot:#0b998b}
+.kg .Subject{--dot:#d68222}
+.kg .Concept{--dot:#3885e9}
+.kgDot{cursor:pointer}
+.kgDot i{display:grid;place-items:center;color:white;width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,#ffffff30,transparent 70%),var(--dot);box-shadow:0 0 0 2px var(--paper),0 0 0 6px color-mix(in srgb,var(--dot) 14%,transparent),0 4px 9px #10153520}
+.kgDot.Course i{width:36px;height:36px}
+.kgDot.Subject i{width:32px;height:32px}
+.kgDot.chosen i,.kgDot:hover i{transform:scale(1.06);outline:2px solid var(--dot);outline-offset:4px}
+.kgDot span,.kgDot small{left:50%;transform:translateX(-50%);width:max-content;max-width:144px;padding:0 5px;border-radius:5px;background:var(--paper)}
+.kgDot.chosen span{color:var(--accent);font-weight:700}
+.kgDot small{color:var(--sub)}
+.kgMap .react-flow__controls{overflow:hidden;border:var(--line);border-radius:10px;box-shadow:0 3px 10px #1015350c}
+.kgMap .react-flow__controls button{width:32px;height:32px;border-radius:0}
+.kgPanel>small:first-child{width:fit-content;padding:5px 10px;background:color-mix(in srgb,var(--dot) 10%,var(--paper));color:var(--ink);border-radius:16px;font-weight:600}
+.kgPanel h2{letter-spacing:-.035em;margin-top:12px}
+.kgPanel h3{letter-spacing:.065em;text-transform:uppercase;color:var(--sub);font-size:11px}
+.kgPanel form{background:var(--bg);border-radius:12px}
+.kgPanel form input:not([type=checkbox]){background:var(--paper)}
+.kgPanel .kgPrimary{width:100%}
+@media(max-width:480px){.kgBar label{flex-basis:100%}.kgLegend{justify-content:center;gap:12px}.kgLegend button{margin:auto}}
+@media(prefers-reduced-motion:reduce){.kgDot i{transition:none}}

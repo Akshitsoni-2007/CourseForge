@@ -1,0 +1,31 @@
+html{background:#f7f8fb}
+html.dark{background:#111218}
+.dark .shell{--bg:#111218;--paper:#1b1c25;--ink:#f4f4ff;--sub:#b0b2c4;--border:#343644;--accent:#ada6ff;--soft:#302b51;color-scheme:dark}
+.sun,.dark .moon{display:none}
+.dark .sun{display:block}
+nav a,.line a,.actions a{flex:none}
+.navPages,.settingsBtn,.backLink{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:0}
+.navPages{margin-left:24px}
+.navPages a,.settingsBtn,.backLink{border-radius:9px;padding:9px 11px;color:var(--sub)}
+nav a[aria-current],.backLink:hover,.navPages a:hover{color:var(--accent);background:var(--soft)}
+nav .settingsBtn{margin-left:auto}
+.settingsBox{margin:10px auto;max-height:none!important}
+.shell .settingsBox h1{font-size:28px}
+.card{display:block;transition:transform .18s}
+.lesson input{cursor:pointer}
+.lesson input:disabled{cursor:wait}
+.lesson a.external{flex:none;color:var(--sub)}
+.lesson:focus-within{border-color:var(--accent)}
+.lesson .done{color:var(--sub)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;width:min(92%,540px);box-shadow:0 3px 20px #0002;border:1px solid var(--border)}
+.toast button{display:inline-flex}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:24px 0 34px}
+.metrics div,.report{padding:20px;background:var(--paper);border:1px solid var(--border);border-radius:15px}
+.metrics strong{display:block;font-size:28px;color:var(--accent)}
+.report{margin:14px 0}
+.report h2{margin-top:0}
+.report a{font-weight:600}
+.report .primary{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:10px}
+.lesson,.module,.checkpoint{scroll-margin-top:180px}
+@media(max-width:820px){nav{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 0}.navPages{order:4;margin:0;justify-content:space-between;width:100%}.navPages a{padding:7px}.settingsBtn span{display:none}.lesson{gap:8px}.lesson a{min-width:0}.line .backLink{padding:4px}.line{gap:6px}}
+@media(max-height:620px){.planner{position:static!important}}
