@@ -84,11 +84,11 @@ def save(request, settings, ttl):
 def rate_limit(db, uid, costly):
     window = now() // 60
     count = db.execute(text("""
-        INSERT INTO public.cf_api_limit (owner_id, costly, window, count)
+        INSERT INTO public.cf_api_limit (owner_id, costly, "window", count)
         VALUES (:uid,:costly,:window,1)
         ON CONFLICT (owner_id,costly) DO UPDATE
-        SET count=CASE WHEN cf_api_limit.window=EXCLUDED.window THEN cf_api_limit.count+1 ELSE 1 END,
-            window=EXCLUDED.window RETURNING count
+        SET count=CASE WHEN cf_api_limit."window"=EXCLUDED."window" THEN cf_api_limit.count+1 ELSE 1 END,
+            "window"=EXCLUDED."window" RETURNING count
     """), {"uid": uid, "costly": costly, "window": window}).scalar_one()
     if count > (20 if costly else 240):
         raise HTTPException(429, "Too many requests. Try again in one minute.")
