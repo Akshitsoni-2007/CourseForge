@@ -48,6 +48,7 @@ def authorize(request: Request):
             SELECT 1 FROM public.session s JOIN public."user" u ON s."userId"=u.id
             WHERE s.id=:sid AND u.id=:uid AND u."emailVerified"
               AND s."expiresAt" > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+              AND EXISTS (SELECT 1 FROM public.account a WHERE a."userId"=u.id AND a."providerId"='google')
               AND (:local OR NOT EXISTS (SELECT 1 FROM cf_local_identity WHERE id=u.id))
         """), {"sid": claims["sid"], "uid": claims["sub"], "local": local}).first()
         if not valid:

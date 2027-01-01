@@ -104,6 +104,15 @@ def store(request, response, s):
     return s.public()
 
 
+def forget_user(uid):
+    if cloudstate.enabled():
+        return
+    with lock:
+        for key in list(sessions):
+            if key[0] == uid:
+                sessions.pop(key).keys.clear()
+
+
 def expire(settings):
     with lock:
         settings.keys.clear()

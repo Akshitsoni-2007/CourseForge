@@ -90,7 +90,9 @@ Open http://127.0.0.1:3000. New accounts use Google OAuth. Email registration, v
 
 New accounts must use gmail.com, outlook.com, hotmail.com, live.com, yahoo.com, icloud.com, proton.me or protonmail.com. Add reviewed institutional domains to CF_TRUSTED_DOMAINS as a comma-separated list. Exact domain matching excludes other providers, including legitimate custom domains. Google supplies verified identity information.
 
-Use Account to change your password or revoke sessions. A password change revokes other sessions. BYOK keys remain temporary. Permanent account deletion is disabled.
+Sign in exclusively with Google. For an existing verified account, use the Google identity with the same verified email. Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET locally and register http://127.0.0.1:3000/api/auth/callback/google. Existing sessions require a new login after the switch.
+
+Use Account to revoke sessions or delete your CourseForge account. Deletion requires a fresh Google confirmation with the linked identity and typing DELETE within five minutes. It removes the private library, progress, knowledge graph, AI settings and all sessions. Your Google account stays intact. Legacy libraries in the shared public schema require migration to a private workspace before deletion.
 
 ### Existing library
 

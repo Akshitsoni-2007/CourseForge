@@ -21,23 +21,32 @@ export const pool=new Pool({connectionString:env.AUTH_DATABASE_URL,max:5})
 
 export const auth=betterAuth({
   database:pool,baseURL:origin,secret:env.BETTER_AUTH_SECRET,
-  advanced:{ipAddress:{ipAddressHeaders:env.CF_TRUSTED_IP_HEADER?[env.CF_TRUSTED_IP_HEADER]:[]}},
+  advanced:{cookiePrefix:'cf-google',ipAddress:{ipAddressHeaders:env.CF_TRUSTED_IP_HEADER?[env.CF_TRUSTED_IP_HEADER]:[]}},
   databaseHooks:{
     user:{create:{before:async user=>{
       if(!trusted(user.email))throw new APIError('BAD_REQUEST',{message:'Use an email address from a supported provider.'})
       if(!user.emailVerified)throw new APIError('FORBIDDEN',{message:'Use a verified Google account.'})
     }}},
     session:{create:{before:async session=>{
-      const {rows}=await pool.query('SELECT email FROM public."user" WHERE id=$1',[session.userId])
+      const {rows}=await pool.query(`SELECT email FROM public."user" u WHERE u.id=$1 AND u."emailVerified"
+        AND EXISTS (SELECT 1 FROM public.account WHERE "userId"=u.id AND "providerId"='google')`,[session.userId])
       if(!rows[0]||!trusted(rows[0].email))throw new APIError('FORBIDDEN',{message:'Unsupported email provider.'})
     }}}
   },
-  disabledPaths:['/sign-up/email','/request-password-reset','/reset-password','/reset-password/:token','/forget-password','/send-verification-email','/verify-email','/change-email'],
-  emailAndPassword:{enabled:true,disableSignUp:true,requireEmailVerification:true,minPasswordLength:10},
-  socialProviders:google?{google:{clientId:env.GOOGLE_CLIENT_ID!,clientSecret:env.GOOGLE_CLIENT_SECRET!}}:{},
+  disabledPaths:['/sign-in/email','/sign-up/email','/change-password','/set-password','/verify-password',
+    '/request-password-reset','/reset-password','/reset-password/:token','/forget-password',
+    '/send-verification-email','/verify-email','/change-email','/unlink-account','/link-social','/delete-user'],
+  emailAndPassword:{enabled:false},
+  socialProviders:google?{google:{
+    clientId:env.GOOGLE_CLIENT_ID!,clientSecret:env.GOOGLE_CLIENT_SECRET!,
+    mapProfileToUser(profile){
+      if(profile.email_verified!==true||!trusted(profile.email))throw new APIError('FORBIDDEN',{message:'Use a verified Google account.'})
+      return {}
+    }
+  }}:{},
   session:{expiresIn:60*60*24*7,updateAge:86400},
   rateLimit:{enabled:true,window:60,max:100,storage:'database',customRules:{
-    '/sign-in/email':{window:60,max:8}}},
+    '/sign-in/social':{window:60,max:8}}},
   plugins:[jwt({jwt:{issuer:origin,audience:'courseforge-api',expirationTime:'2m',
     definePayload:({user,session})=>({sub:user.id,sid:session.id,verified:user.emailVerified})}})]
 })

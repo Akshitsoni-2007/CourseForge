@@ -1,0 +1,1 @@
+export {beginCheck as POST} from '../../../../lib/delete-check'

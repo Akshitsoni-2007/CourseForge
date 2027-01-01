@@ -2,20 +2,18 @@
 .shell.studio.access main{max-width:430px;padding:clamp(20px,4vw,36px);width:100%;background:var(--paper);border:1px solid var(--border);border-radius:16px}
 .access main>div:first-child{font-weight:600;color:var(--accent);margin-bottom:36px}
 .access main h1{font-size:38px}
-.access form{display:grid;gap:14px;padding:0;border:0;box-shadow:none;margin:20px 0}
-.settingsBox .changeSecret{display:grid;grid-template-columns:minmax(0,1fr);margin:16px 0;padding:18px;text-align:left}
-.settingsBox .changeSecret .passwordField input{margin:0;padding-right:46px}
-.settingsBox .changeSecret .passwordField button{width:42px;height:42px;background:transparent;color:var(--sub);padding:0;justify-content:center}
 .sessionRow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding:12px 0;margin-bottom:12px}
-.passwordField{position:relative;margin-top:5px}
-.access form .passwordField input{margin:0;padding-right:48px}
-.access form .passwordField button{position:absolute;right:1px;top:1px;width:42px;height:42px;padding:0;justify-content:center;background:transparent;color:var(--sub)}
-.access form .passwordField button:hover{color:var(--accent);background:var(--soft)}
-.access label{font-size:13px;font-weight:550}
-.access form input{border:1px solid var(--border);margin-top:5px;height:44px;font-weight:400}
-.access form button{height:42px}
 .access main>small{display:block;margin-top:20px;overflow-wrap:anywhere}
 .access main>button{width:100%;margin:0 0 14px}
 .studio nav .profileLink{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--sub);padding:10px 13px;font-weight:550;letter-spacing:0;border-radius:8px}
 @media(max-width:960px){.studio nav .profileLink{padding:7px;margin-left:auto}.profileLink span{display:none}.studio nav .settingsBtn{margin-left:0}}
 @media(min-width:961px){.studio.compact nav .profileLink{justify-content:center}.studio nav .settingsBtn{margin-top:0}}
+.access main>p{margin:12px 0 24px;color:var(--sub)}
+.dangerArea{border-top:1px solid var(--border);margin-top:32px;padding-top:12px}
+.dangerArea>p,.deleteDialog p{margin:10px 0 18px;color:var(--sub);overflow-wrap:anywhere}
+.deleteDialog{margin:auto;width:min(480px,92vw);max-height:90dvh;background:var(--paper);color:var(--ink);padding:clamp(20px,4vw,32px);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.deleteDialog::backdrop{background:#09091699;backdrop-filter:blur(4px)}
+.deleteDialog>div{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}
+.deleteDialog [role=alert]{color:var(--ink);border-left:3px solid #d94343;padding-left:12px}
+.studio .dangerArea button[data-variant=destructive]{background:#b42536;color:white;white-space:normal;height:auto;min-height:40px}
+.studio .dangerArea button[data-variant=destructive]:hover{background:#961e2d}

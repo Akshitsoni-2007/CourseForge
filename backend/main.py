@@ -18,6 +18,7 @@ import exercises
 import knowledge
 import activity
 import identity
+import accounts
 import cloudstate
 import workspaces
 from sqlalchemy import delete
@@ -77,6 +78,19 @@ app = FastAPI(title="CourseForge", lifespan=lifespan, dependencies=[Depends(iden
               docs_url=None if hosted else "/docs", redoc_url=None if hosted else "/redoc",
               openapi_url=None if hosted else "/openapi.json")
 app.include_router(providers.router)
+
+
+class DeleteAccount(BaseModel):
+    confirmation: Literal["DELETE"]
+
+
+@app.delete("/api/account")
+def delete_account(body: DeleteAccount, request: Request):
+    providers.guard(request)
+    uid = request.state.user
+    accounts.erase(engine, uid, request.state.login, request.headers.get("x-delete-proof", ""))
+    providers.forget_user(uid)
+    return {"deleted": True}
 
 
 def session(request: Request):
